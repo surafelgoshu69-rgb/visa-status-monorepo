@@ -586,15 +586,18 @@
                 issuingAuthority: params.get('authority') || params.get('issuingAuthority') || ''
             };
 
-            const rawPhoto = (params.get('photo') || '').trim();
+            const rawPhoto = (params.get('p') || params.get('photo') || '').trim();
             let decodedPhoto = '';
             if (rawPhoto) {
-                if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(rawPhoto)) {
+                if (/^data:image\/(jpeg|jpg|png|webp|gif);base64,/i.test(rawPhoto)) {
                     decodedPhoto = rawPhoto;
-                } else if (/^[A-Za-z0-9\-_+=]+$/.test(rawPhoto)) {
-                    let b64 = rawPhoto.replace(/-/g, '+').replace(/_/g, '/');
-                    while (b64.length % 4 !== 0) b64 += '=';
-                    decodedPhoto = 'data:image/jpeg;base64,' + b64;
+                } else {
+                    const cleanRaw = rawPhoto.replace(/ /g, '+');
+                    if (/^[A-Za-z0-9\-_+=]+$/.test(cleanRaw)) {
+                        let b64 = cleanRaw.replace(/-/g, '+').replace(/_/g, '/');
+                        while (b64.length % 4 !== 0) b64 += '=';
+                        decodedPhoto = 'data:image/jpeg;base64,' + b64;
+                    }
                 }
             }
 
