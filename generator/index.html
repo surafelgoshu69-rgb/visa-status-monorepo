@@ -347,16 +347,19 @@
                 <!-- Left Column: Link & Actions -->
                 <div class="flex-1 w-full min-w-0 space-y-4">
                     <div>
-                        <label for="generated-url-input" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
-                            Shareable Confirmation URL
-                        </label>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                            <label for="generated-url-input" class="block text-xs font-bold text-gray-600 uppercase tracking-wider">
+                                Shareable Confirmation URL
+                            </label>
+                            <span id="photo-transfer-badge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold"></span>
+                        </div>
                         <textarea id="generated-url-input" readonly rows="3"
                             class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg text-gov-navy focus:outline-none focus:ring-2 focus:ring-gov-blue select-all break-all"></textarea>
                     </div>
 
                     <div id="photo-omitted-note" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs px-3.5 py-2.5 rounded-lg flex items-start gap-2">
                         <i class="fa-solid fa-circle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
-                        <span>The uploaded photo was too large to keep the URL under 1,200 characters, so it was omitted from the link and QR code to preserve reliable scanning.</span>
+                        <span>The uploaded photo was too large to keep the URL within 2,200 characters, so it was omitted from the link and QR code to preserve reliable scanning.</span>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 pt-1">
@@ -487,6 +490,7 @@
             const qrContainer = document.getElementById('output-qrcode');
             const qrBtn = document.getElementById('download-qr-btn');
             const photoNote = document.getElementById('photo-omitted-note');
+            const photoBadge = document.getElementById('photo-transfer-badge');
             const copyLabel = document.getElementById('copy-link-label');
             const copyBtn = document.getElementById('copy-link-btn');
 
@@ -502,6 +506,10 @@
             if (qrContainer) qrContainer.innerHTML = '---';
             if (qrBtn) qrBtn.disabled = true;
             if (photoNote) photoNote.classList.add('hidden');
+            if (photoBadge) {
+                photoBadge.className = 'hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold';
+                photoBadge.textContent = '';
+            }
             if (outputCard) outputCard.classList.add('hidden');
         }
 
@@ -529,20 +537,23 @@
                 }
             });
 
+            let photoIncluded = false;
             let photoOmittedForLength = false;
 
             if (currentPhotoDataUrl) {
-                const compactPhoto = currentPhotoDataUrl.startsWith('data:image/jpeg;base64,')
-                    ? currentPhotoDataUrl.slice(23).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+                const prefix = 'data:image/jpeg;base64,';
+                const compactPhoto = currentPhotoDataUrl.startsWith(prefix)
+                    ? currentPhotoDataUrl.slice(prefix.length)
                     : currentPhotoDataUrl;
 
                 const withPhotoParams = new URLSearchParams(params.toString());
-                withPhotoParams.set('photo', compactPhoto);
+                withPhotoParams.set('p', compactPhoto);
                 const candidateUrl = CONFIRMATION_BASE_URL + '?' + withPhotoParams.toString();
 
-                if (candidateUrl.length < 1200) {
-                    params.set('photo', compactPhoto);
+                if (candidateUrl.length <= 2200) {
+                    params.set('p', compactPhoto);
                     hasAnyField = true;
+                    photoIncluded = true;
                 } else {
                     photoOmittedForLength = true;
                 }
@@ -554,6 +565,7 @@
             return {
                 url: url,
                 hasAnyField: hasAnyField,
+                photoIncluded: photoIncluded,
                 photoOmittedForLength: photoOmittedForLength
             };
         }
@@ -572,8 +584,8 @@
                         qrContainer.innerHTML = '';
                         new QRCode(qrContainer, {
                             text: targetUrl,
-                            width: 240,
-                            height: 240,
+                            width: 280,
+                            height: 280,
                             colorDark: '#0b2545',
                             colorLight: '#ffffff',
                             correctLevel: levels[i]
@@ -669,7 +681,7 @@
                 const rawUrl = event.target.result;
                 const img = new Image();
                 img.onload = function () {
-                    const maxDim = 96;
+                    const maxDim = 64;
                     let w = img.width;
                     let h = img.height;
                     if (w > maxDim || h > maxDim) {
@@ -684,7 +696,7 @@
                     ctx.fillStyle = '#ffffff';
                     ctx.fillRect(0, 0, w, h);
                     ctx.drawImage(img, 0, 0, w, h);
-                    updatePhotoPreview(canvas.toDataURL('image/jpeg', 0.45));
+                    updatePhotoPreview(canvas.toDataURL('image/jpeg', 0.35));
                 };
                 img.onerror = function () {
                     updatePhotoPreview(rawUrl);
@@ -750,13 +762,22 @@
             const urlInput = document.getElementById('generated-url-input');
             const openLink = document.getElementById('open-confirmation-link');
             const photoNote = document.getElementById('photo-omitted-note');
+            const photoBadge = document.getElementById('photo-transfer-badge');
 
             urlInput.value = currentGeneratedUrl;
             openLink.href = currentGeneratedUrl;
 
-            if (result.photoOmittedForLength) {
+            if (result.photoIncluded) {
+                photoBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-emerald-200 bg-emerald-50 text-emerald-800 text-[11px] font-bold';
+                photoBadge.innerHTML = '<i class="fa-solid fa-image"></i> Photo included in link &amp; QR';
+                photoNote.classList.add('hidden');
+            } else if (result.photoOmittedForLength) {
+                photoBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded border border-amber-200 bg-amber-50 text-amber-800 text-[11px] font-bold';
+                photoBadge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Photo too large - omitted from QR';
                 photoNote.classList.remove('hidden');
             } else {
+                photoBadge.className = 'hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[11px] font-bold';
+                photoBadge.textContent = '';
                 photoNote.classList.add('hidden');
             }
 
