@@ -359,7 +359,7 @@
 
                     <div id="photo-omitted-note" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs px-3.5 py-2.5 rounded-lg flex items-start gap-2">
                         <i class="fa-solid fa-circle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
-                        <span>The uploaded photo was too large to keep the URL within 2,200 characters, so it was omitted from the link and QR code to preserve reliable scanning.</span>
+                        <span>The uploaded photo was too large to keep the URL within 2,500 characters, so it was omitted from the link and QR code to preserve reliable scanning.</span>
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5 pt-1">
@@ -541,16 +541,13 @@
             let photoOmittedForLength = false;
 
             if (currentPhotoDataUrl) {
-                const prefix = 'data:image/jpeg;base64,';
-                const compactPhoto = currentPhotoDataUrl.startsWith(prefix)
-                    ? currentPhotoDataUrl.slice(prefix.length)
-                    : currentPhotoDataUrl;
+                const compactPhoto = currentPhotoDataUrl.replace(/^data:image\/[^;]+;base64,/i, '');
 
                 const withPhotoParams = new URLSearchParams(params.toString());
                 withPhotoParams.set('p', compactPhoto);
                 const candidateUrl = CONFIRMATION_BASE_URL + '?' + withPhotoParams.toString();
 
-                if (candidateUrl.length <= 2200) {
+                if (candidateUrl.length <= 2500) {
                     params.set('p', compactPhoto);
                     hasAnyField = true;
                     photoIncluded = true;
@@ -577,24 +574,20 @@
             qrContainer.innerHTML = '';
 
             if (typeof QRCode !== 'undefined' && targetUrl) {
-                const levels = [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L];
                 let generated = false;
-                for (let i = 0; i < levels.length; i++) {
-                    try {
-                        qrContainer.innerHTML = '';
-                        new QRCode(qrContainer, {
-                            text: targetUrl,
-                            width: 280,
-                            height: 280,
-                            colorDark: '#0b2545',
-                            colorLight: '#ffffff',
-                            correctLevel: levels[i]
-                        });
-                        generated = true;
-                        break;
-                    } catch (err) {
-                        // Retry with lower error correction if URL is long
-                    }
+                try {
+                    qrContainer.innerHTML = '';
+                    new QRCode(qrContainer, {
+                        text: targetUrl,
+                        width: 280,
+                        height: 280,
+                        colorDark: '#0b2545',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.L
+                    });
+                    generated = true;
+                } catch (err) {
+                    generated = false;
                 }
                 if (generated) {
                     qrStatus.innerText = 'Scan to Verify Authenticity';
@@ -681,22 +674,32 @@
                 const rawUrl = event.target.result;
                 const img = new Image();
                 img.onload = function () {
-                    const maxDim = 64;
-                    let w = img.width;
-                    let h = img.height;
-                    if (w > maxDim || h > maxDim) {
-                        const scale = maxDim / Math.max(w, h);
-                        w = Math.max(1, Math.round(w * scale));
-                        h = Math.max(1, Math.round(h * scale));
-                    }
+                    const targetW = 110;
+                    const targetH = 130;
                     const canvas = document.createElement('canvas');
-                    canvas.width = w;
-                    canvas.height = h;
+                    canvas.width = targetW;
+                    canvas.height = targetH;
                     const ctx = canvas.getContext('2d');
                     ctx.fillStyle = '#ffffff';
-                    ctx.fillRect(0, 0, w, h);
-                    ctx.drawImage(img, 0, 0, w, h);
-                    updatePhotoPreview(canvas.toDataURL('image/jpeg', 0.35));
+                    ctx.fillRect(0, 0, targetW, targetH);
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
+
+                    const srcW = img.naturalWidth || img.width || targetW;
+                    const srcH = img.naturalHeight || img.height || targetH;
+                    const scale = Math.max(targetW / srcW, targetH / srcH);
+                    const drawW = srcW * scale;
+                    const drawH = srcH * scale;
+                    const offsetX = (targetW - drawW) / 2;
+                    const offsetY = (targetH - drawH) / 2;
+
+                    ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+
+                    let exportedUrl = canvas.toDataURL('image/webp', 0.55);
+                    if (!exportedUrl || !exportedUrl.startsWith('data:image/webp')) {
+                        exportedUrl = canvas.toDataURL('image/jpeg', 0.50);
+                    }
+                    updatePhotoPreview(exportedUrl);
                 };
                 img.onerror = function () {
                     updatePhotoPreview(rawUrl);
