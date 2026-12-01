@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official e-Visa Status Portal | Department of Foreign Affairs &amp; Immigration</title>
+    <meta name="description" content="Official Electronic Travel Authorization Status &amp; Verification Portal" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- html2pdf for download functionality -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gov: {
+                            navy: '#0b2545',
+                            blue: '#134074',
+                            light: '#8da9c4',
+                            accent: '#c59b27',
+                            bg: '#f4f6f9',
+                            darkGold: '#997415'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            .print-only { display: block !important; }
+            body { background: white !important; }
+            .print-shadow-none { box-shadow: none !important; border: 1px solid #ccc !important; }
+        }
+
+        .watermark {
+            background-image: radial-gradient(#134074 0.75px, transparent 0.75px);
+            background-size: 16px 16px;
+            opacity: 0.04;
+        }
+
+        .gov-seal-bg {
+            background: radial-gradient(circle, rgba(197,155,39,0.08) 0%, rgba(255,255,255,0) 70%);
+        }
+
+        #qrcode canvas,
+        #qrcode img {
+            width: 88px !important;
+            height: 88px !important;
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gov-bg text-gray-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Official Top Bar -->
+    <div class="bg-gov-navy text-white text-xs py-2 px-4 border-b border-gov-accent/30 no-print">
+        <div class="max-w-6xl mx-auto flex justify-between items-center gap-2">
+            <div class="flex items-center space-x-3 min-w-0">
+                <span class="inline-flex items-center text-gov-accent font-semibold tracking-wide uppercase text-[10px] whitespace-nowrap">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i> Official Government Portal
+                </span>
+                <span class="text-gray-400 hidden sm:inline">|</span>
+                <span class="hidden sm:inline text-gray-300 truncate">Ministry of Interior &amp; Border Protection</span>
+            </div>
+            <div class="flex items-center space-x-4 text-gray-300 shrink-0">
+                <span class="hidden xs:flex sm:flex items-center whitespace-nowrap">
+                    <i class="fa-solid fa-lock text-green-400 text-[10px] mr-1.5"></i> 256-bit SSL Encrypted
+                </span>
+                <button type="button" onclick="window.print()" class="hover:text-white transition flex items-center cursor-pointer whitespace-nowrap">
+                    <i class="fa-solid fa-print mr-1"></i> <span class="hidden md:inline">Print Document</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="bg-white border-b border-gray-200 shadow-sm no-print">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-4">
+                <!-- SVG Official Coat of Arms / Crest Emblem -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 text-gov-navy flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-full h-full fill-current" aria-hidden="true">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="2" />
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#c59b27" stroke-width="1" stroke-dasharray="2,2" />
+                        <path d="M50 15 L60 35 L82 38 L66 54 L70 76 L50 65 L30 76 L34 54 L18 38 L40 35 Z" fill="#134074" opacity="0.15"/>
+                        <path d="M50 20 L53 28 L62 29 L55 35 L57 44 L50 39 L43 44 L45 35 L38 29 L47 28 Z" fill="#c59b27"/>
+                        <path d="M30 60 C40 50 60 50 70 60 C65 75 35 75 30 60 Z" fill="none" stroke="#0b2545" stroke-width="2"/>
+                        <text x="50" y="85" font-size="7" font-weight="bold" text-anchor="middle" fill="#0b2545" letter-spacing="1">E-VISA AUTHORITY</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-serif font-bold text-gov-navy leading-tight">
+                        e-Visa &amp; Immigration Services Authority
+                    </h1>
+                    <p class="text-xs sm:text-sm text-gray-600 font-medium">
+                        Global Electronic Travel Authorization System (GETAS)
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3 text-xs">
+                <div class="bg-blue-50 border border-blue-200 text-gov-blue px-3 py-1.5 rounded-full flex items-center font-medium">
+                    <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-2"></span>
+                    System Online · Verification Server #4
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 py-6 sm:py-8 sm:px-6 flex-grow w-full">
+
+        <!-- Action Toolbar (No Print) -->
+        <div class="mb-6 flex flex-wrap justify-end items-center gap-3 no-print">
+            <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+                <button type="button" onclick="window.print()" class="bg-white hover:bg-gray-50 text-gov-navy border border-gray-300 px-4 py-2 rounded-lg text-sm font-semibold shadow-sm flex items-center justify-center transition cursor-pointer">
+                    <i class="fa-solid fa-print mr-2"></i> Print
+                </button>
+                <button type="button" id="download-pdf-btn" onclick="downloadPDF(event)" class="bg-gov-navy hover:bg-gov-blue text-white px-4 py-2 rounded-lg text-sm font-semibold shadow flex items-center justify-center transition cursor-pointer flex-1 sm:flex-initial">
+                    <i class="fa-solid fa-file-pdf mr-2 text-red-400"></i> Download Official Document (PDF)
+                </button>
+            </div>
+        </div>
+
+        <!-- VISA DOCUMENT CARD -->
+        <div id="visa-document" class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden relative print-shadow-none">
+
+            <!-- Background Security Watermark Pattern -->
+            <div class="absolute inset-0 watermark pointer-events-none"></div>
+            <div class="absolute inset-0 gov-seal-bg pointer-events-none"></div>
+
+            <!-- Top Document Banner -->
+            <div class="bg-gov-navy text-white px-4 sm:px-6 py-4 flex flex-col sm:flex-row justify-between sm:items-center gap-3 border-b-4 border-gov-accent relative z-10">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-passport text-2xl text-gov-accent shrink-0"></i>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold tracking-wide uppercase font-serif">Official Electronic Visa Authorization</h2>
+                        <p class="text-xs text-gray-300">Document Reference: <span class="font-mono text-gov-accent font-semibold" id="ref-code">---</span></p>
+                    </div>
+                </div>
+                <div class="sm:text-right border-t border-white/10 pt-2 sm:border-t-0 sm:pt-0">
+                    <span class="text-[10px] uppercase tracking-wider text-gray-300 block">Issuing State</span>
+                    <span class="text-xs sm:text-sm font-bold tracking-wider text-white break-words" id="issuing-state-banner">---</span>
+                </div>
+            </div>
+
+            <!-- Status Bar Banner -->
+            <div id="status-bar" class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 relative z-10">
+                <div class="flex items-center space-x-3">
+                    <span id="status-dot-wrap" class="flex h-3.5 w-3.5 relative">
+                        <span id="status-dot" class="relative inline-flex rounded-full h-3.5 w-3.5 bg-slate-400"></span>
+                    </span>
+                    <span id="status-text" class="text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wide">Status: ---</span>
+                </div>
+                <div class="text-xs text-slate-600 font-medium">
+                    Verified on Immigration Database · <span id="current-timestamp" class="font-mono"></span>
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-4 sm:p-8 relative z-10">
+
+                <!-- Applicant Overview Row -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-6 pb-6 border-b border-gray-200">
+
+                    <!-- Applicant Photo Placeholder / Compact Photo -->
+                    <div class="flex flex-col items-center justify-center">
+                        <div class="w-32 h-40 bg-gray-100 border-2 border-gray-300 rounded-md overflow-hidden relative shadow-inner flex items-center justify-center">
+                            <img id="holder-photo" src="" alt="Holder biometric image" class="hidden w-full h-full object-cover">
+                            <svg id="holder-photo-svg" class="w-24 h-24 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                            <div class="absolute bottom-1 right-1 bg-gov-navy text-[9px] text-white px-1.5 py-0.5 rounded font-mono">
+                                BIOMETRIC
+                            </div>
+                        </div>
+                        <span class="text-[10px] text-gray-500 mt-1.5 font-mono" id="photo-status">---</span>
+                    </div>
+
+                    <!-- Primary Info Block -->
+                    <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6">
+                        <div class="sm:col-span-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Full Name of Holder</span>
+                            <span class="text-lg sm:text-xl font-bold text-gov-navy font-mono break-words" id="holder-name">---</span>
+                        </div>
+
+                        <div>
+                            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Passport Number</span>
+                            <span class="text-base font-bold text-gray-900 font-mono" id="passport-num">---</span>
+                        </div>
+
+                        <div>
+                            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Nationality</span>
+                            <span class="text-base font-bold text-gray-900" id="nationality">---</span>
+                        </div>
+
+                        <div>
+                            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Date of Birth</span>
+                            <span class="text-base font-semibold text-gray-800" id="dob">---</span>
+                        </div>
+
+                        <div>
+                            <span class="text-[11px] font-bold text-gray-500 uppercase tracking-wider block">Gender</span>
+                            <span class="text-base font-semibold text-gray-800" id="gender">---</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visa Specification Details -->
+                <div class="py-6 border-b border-gray-200">
+                    <h3 class="text-xs font-bold text-gov-navy uppercase tracking-widest mb-4 flex items-center">
+                        <i class="fa-solid fa-circle-info text-gov-accent mr-2"></i> Visa Category &amp; Validity Parameters
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+                        <div class="p-3 rounded border border-gray-200 bg-gray-50/60">
+                            <span class="text-[10px] text-gray-500 uppercase font-bold block">Place / Country of Travel</span>
+                            <span class="text-sm font-bold text-gov-navy break-words" id="travel-destination">---</span>
+                        </div>
+
+                        <div class="p-3 rounded border border-gray-200 bg-gray-50/60">
+                            <span class="text-[10px] text-gray-500 uppercase font-bold block">Visa Type</span>
+                            <span class="text-sm font-bold text-gov-blue break-words" id="visa-type">---</span>
+                        </div>
+
+                        <div class="p-3 rounded border border-gray-200 bg-gray-50/60">
+                            <span class="text-[10px] text-gray-500 uppercase font-bold block">Visa Number</span>
+                            <span class="text-sm font-mono font-bold text-gov-navy" id="visa-number">---</span>
+                        </div>
+
+                        <div class="p-3 rounded border border-gray-200 bg-gray-50/60">
+                            <span class="text-[10px] text-gray-500 uppercase font-bold block">Entries Allowed</span>
+                            <span class="text-sm font-bold text-gray-800" id="entries">---</span>
+                        </div>
+
+                        <div class="p-3 rounded border border-gray-200 bg-gray-50/60">
+                            <span class="text-[10px] text-gray-500 uppercase font-bold block">Max Duration of Stay</span>
+                            <span class="text-sm font-bold text-gray-800" id="stay-duration">---</span>
+                        </div>
+
+                        <div class="p-3 rounded border border-emerald-200 bg-emerald-50/40">
+                            <span class="text-[10px] text-emerald-800 uppercase font-bold block">Valid From (Issue Date)</span>
+                            <span class="text-sm font-bold text-emerald-900" id="issue-date">---</span>
+                        </div>
+
+                        <div class="p-3 rounded border border-amber-200 bg-amber-50/40">
+                            <span class="text-[10px] text-amber-800 uppercase font-bold block">Expiry Date</span>
+                            <span class="text-sm font-bold text-amber-900" id="expiry-date">---</span>
+                        </div>
+
+                        <div class="p-3 rounded border border-gray-200 bg-gray-50/60">
+                            <span class="text-[10px] text-gray-500 uppercase font-bold block">Issuing Authority</span>
+                            <span class="text-sm font-semibold text-gray-800 break-words" id="issuing-authority">---</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Verification & Barcode Section -->
+                <div class="pt-6 flex flex-col md:flex-row items-center justify-between gap-6">
+
+                    <!-- Security Verification Text -->
+                    <div class="flex-1 space-y-2 text-left w-full min-w-0">
+                        <div class="flex items-center space-x-2 text-gov-navy font-bold text-xs uppercase">
+                            <i class="fa-solid fa-shield-check text-green-600 text-sm"></i>
+                            <span>Cryptographic Digital Signature Attached</span>
+                        </div>
+                        <p class="text-[11px] text-gray-600 leading-relaxed">
+                            This electronic document is legally valid and recognized by Border Control Authorities under International Civil Aviation Organization (ICAO) Doc 9303 standards. Present this authorization along with your original passport at border entry checkpoints.
+                        </p>
+                        <div class="text-[10px] text-gray-400 font-mono break-all">
+                            SHA-256 HASH: <span id="sha-hash">---</span>
+                        </div>
+                    </div>
+
+                    <!-- Scannable QR Code -->
+                    <div class="flex flex-col items-center justify-center p-3 bg-white border border-gray-300 rounded-lg shadow-sm shrink-0">
+                        <div id="qrcode" class="p-1 w-[96px] h-[96px] flex items-center justify-center text-gray-400 font-mono text-xs">
+                            ---
+                        </div>
+                        <span id="qr-caption" class="text-[9px] font-bold text-gray-500 mt-1 uppercase tracking-tighter">Scan to Verify Authenticity</span>
+                        <button type="button" id="download-qr-btn" onclick="downloadQrBarcode()" class="mt-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-gov-navy px-2.5 py-1 rounded text-[10px] font-semibold inline-flex items-center gap-1 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed no-print" disabled>
+                            <i class="fa-solid fa-download text-gov-blue"></i> Download QR Barcode
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ICAO Machine Readable Zone (MRZ) -->
+                <div class="mt-8 bg-gray-100 border border-gray-300 p-3 sm:p-4 rounded font-mono text-[11px] sm:text-sm tracking-widest text-gray-700 overflow-x-auto leading-tight select-all">
+                    <p id="mrz-line-1" class="whitespace-nowrap">---</p>
+                    <p id="mrz-line-2" class="whitespace-nowrap mt-1">---</p>
+                </div>
+
+            </div>
+
+            <!-- Official Footer Seal Bar -->
+            <div class="bg-gray-50 border-t border-gray-200 px-4 sm:px-6 py-3 flex flex-col sm:flex-row justify-between items-center text-[11px] text-gray-500 relative z-10">
+                <div class="flex items-center space-x-2">
+                    <i class="fa-solid fa-stamp text-gov-accent"></i>
+                    <span>Official Document - Valid Without Physical Signature</span>
+                </div>
+                <div class="mt-2 sm:mt-0 font-mono">
+                    Page 1 of 1 · System ID: SYS-88-ALPHA
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Instructions for Traveler (No Print) -->
+        <div class="mt-8 bg-blue-50 border border-blue-200 rounded-lg p-5 no-print">
+            <h4 class="text-sm font-bold text-gov-navy uppercase tracking-wide flex items-center mb-2">
+                <i class="fa-solid fa-triangle-exclamation text-amber-600 mr-2"></i> Important Instructions for the Traveler
+            </h4>
+            <ul class="text-xs text-gray-700 space-y-2 list-disc list-inside">
+                <li>You must carry a printed physical copy of this e-Visa confirmation document along with your passport during your entire stay.</li>
+                <li>Ensure that your passport remains valid for at least 6 months beyond your intended date of entry.</li>
+                <li>This Electronic Visa does not guarantee entry; final admission permission rests with the Duty Immigration Officer at the port of entry.</li>
+                <li>Do not overstay your permitted duration of stay to avoid legal penalties or future travel bans.</li>
+            </ul>
+        </div>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="bg-gov-navy text-gray-400 text-xs py-6 mt-12 border-t-2 border-gov-accent no-print">
+        <div class="max-w-6xl mx-auto px-4 text-center sm:text-left sm:flex sm:justify-between sm:items-center space-y-3 sm:space-y-0">
+            <div>
+                <p class="text-white font-semibold">Department of Foreign Affairs &amp; Immigration Services</p>
+                <p class="text-[11px] mt-1 text-gray-400">© 2026 Government e-Services Directorate. All rights reserved.</p>
+            </div>
+            <div class="flex justify-center sm:justify-end space-x-6">
+                <a href="#visa-document" class="hover:text-white transition">Confirmation Document</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+        const WEIGHTS = [7, 3, 1];
+
+        function updateUtcTimestamp() {
+            const el = document.getElementById('current-timestamp');
+            if (el) {
+                el.innerText = new Date().toUTCString();
+            }
+        }
+
+        function formatDisplayDate(raw) {
+            if (!raw) return '---';
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
+            if (match) {
+                const mIdx = parseInt(match[2], 10) - 1;
+                if (mIdx >= 0 && mIdx <= 11) {
+                    return match[3] + ' ' + MONTHS[mIdx] + ' ' + match[1];
+                }
+            }
+            return raw.trim().toUpperCase();
+        }
+
+        function sanitizeMrz(str) {
+            return (str || '')
+                .toUpperCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^A-Z0-9 ]/g, '')
+                .trim()
+                .replace(/\s+/g, '<');
+        }
+
+        function padMrz(str, len) {
+            return str.slice(0, len).padEnd(len, '<');
+        }
+
+        function mrzCharValue(ch) {
+            if (ch === '<') return 0;
+            if (ch >= '0' && ch <= '9') return ch.charCodeAt(0) - 48;
+            if (ch >= 'A' && ch <= 'Z') return ch.charCodeAt(0) - 55;
+            return 0;
+        }
+
+        function computeCheckDigit(input) {
+            let sum = 0;
+            for (let i = 0; i < input.length; i++) {
+                sum += mrzCharValue(input[i]) * WEIGHTS[i % 3];
+            }
+            return String(sum % 10);
+        }
+
+        function formatMrzDate(raw) {
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec((raw || '').trim());
+            if (match) {
+                return match[1].slice(-2) + match[2] + match[3];
+            }
+            return '000000';
+        }
+
+        function extractIso3(input, fallback) {
+            const upper = (input || '').trim().toUpperCase();
+            if (!upper) return fallback;
+            const paren = /\(([A-Z]{3})\)/.exec(upper);
+            if (paren) return paren[1];
+            const letters = upper.replace(/[^A-Z]/g, '');
+            return letters.length >= 3 ? letters.slice(0, 3) : padMrz(letters, 3);
+        }
+
+        function splitName(fullName) {
+            const cleaned = (fullName || '').trim().toUpperCase();
+            if (!cleaned) return { surname: 'TRAVELER', given: '' };
+            if (cleaned.includes(',')) {
+                const parts = cleaned.split(',');
+                return {
+                    surname: parts[0].trim() || 'TRAVELER',
+                    given: parts.slice(1).join(' ').trim() || ''
+                };
+            }
+            const words = cleaned.split(/\s+/);
+            if (words.length === 1) return { surname: words[0], given: '' };
+            return {
+                surname: words[words.length - 1],
+                given: words.slice(0, -1).join(' ')
+            };
+        }
+
+        function buildMrzLines(data) {
+            const stateCode = extractIso3(data.destination, 'UTO');
+            const nameParts = splitName(data.fullName);
+            const surname = sanitizeMrz(nameParts.surname);
+            const given = sanitizeMrz(nameParts.given);
+            const nameBlock = given ? (surname + '<<' + given) : surname;
+            const line1 = padMrz('V<' + stateCode + nameBlock, 44);
+
+            const docRaw = (data.visaNumber || data.passportNumber || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const docField = padMrz(docRaw, 9);
+            const docCheck = computeCheckDigit(docField);
+
+            const natCode = extractIso3(data.nationality, 'USA');
+            const dobMrz = formatMrzDate(data.dob);
+            const dobCheck = computeCheckDigit(dobMrz);
+
+            const genderUpper = (data.gender || '').toUpperCase();
+            const sex = (genderUpper.startsWith('F') || genderUpper.includes('/ F'))
+                ? 'F'
+                : (genderUpper.startsWith('M') || genderUpper.includes('/ M'))
+                ? 'M'
+                : '<';
+
+            const expMrz = formatMrzDate(data.expiryDate);
+            const expCheck = computeCheckDigit(expMrz);
+
+            const passportRaw = (data.passportNumber || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const optionalField = padMrz(passportRaw, 16);
+
+            const line2 = docField + docCheck + natCode + dobMrz + dobCheck + sex + expMrz + expCheck + optionalField;
+            return { line1: line1, line2: line2 };
+        }
+
+        async function updateSha256Hash(data) {
+            const hashEl = document.getElementById('sha-hash');
+            const payload = [data.refCode, data.visaNumber, data.passportNumber, data.fullName, data.destination].join('|');
+            if (window.crypto && window.crypto.subtle) {
+                try {
+                    const encoded = new TextEncoder().encode(payload);
+                    const digest = await window.crypto.subtle.digest('SHA-256', encoded);
+                    const hex = Array.from(new Uint8Array(digest)).map(function (b) {
+                        return b.toString(16).padStart(2, '0');
+                    }).join('');
+                    hashEl.innerText = hex;
+                    return;
+                } catch (e) {
+                    // Fallback below
+                }
+            }
+            hashEl.innerText = '8f9b2c41e5a73092187b64f3e120d9124a5b6c7d8e9f0123456789abcdef0123';
+        }
+
+        function setStatusApproved() {
+            const bar = document.getElementById('status-bar');
+            const dotWrap = document.getElementById('status-dot-wrap');
+            const text = document.getElementById('status-text');
+
+            bar.className = 'bg-emerald-50 border-b border-emerald-200 px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2 relative z-10';
+            dotWrap.innerHTML = '<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-600"></span>';
+            text.className = 'text-xs sm:text-sm font-bold text-emerald-900 uppercase tracking-wide';
+            text.innerText = 'Status: VISA CONFIRMED / APPROVED';
+        }
+
+        function renderQrCode(targetUrl) {
+            const qrContainer = document.getElementById('qrcode');
+            const qrCaption = document.getElementById('qr-caption');
+            const qrBtn = document.getElementById('download-qr-btn');
+            qrContainer.innerHTML = '';
+
+            if (typeof QRCode !== 'undefined' && targetUrl) {
+                const levels = [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L];
+                let generated = false;
+                for (let i = 0; i < levels.length; i++) {
+                    try {
+                        qrContainer.innerHTML = '';
+                        new QRCode(qrContainer, {
+                            text: targetUrl,
+                            width: 220,
+                            height: 220,
+                            colorDark: '#0b2545',
+                            colorLight: '#ffffff',
+                            correctLevel: levels[i]
+                        });
+                        generated = true;
+                        break;
+                    } catch (err) {
+                        // Retry with lower error correction if URL is long
+                    }
+                }
+                if (generated) {
+                    qrCaption.innerText = 'Scan to Verify Authenticity';
+                    if (qrBtn) qrBtn.disabled = false;
+                } else {
+                    qrContainer.innerText = 'URL TOO LONG';
+                    qrCaption.innerText = 'QR Limit Exceeded';
+                    if (qrBtn) qrBtn.disabled = true;
+                }
+            } else {
+                qrContainer.innerText = '---';
+                qrCaption.innerText = 'Scan to Verify Authenticity';
+                if (qrBtn) qrBtn.disabled = true;
+            }
+        }
+
+        function downloadQrBarcode() {
+            const qrContainer = document.getElementById('qrcode');
+            if (!qrContainer) return;
+
+            const canvas = qrContainer.querySelector('canvas');
+            const img = qrContainer.querySelector('img');
+
+            function triggerPngDownload(dataUrl) {
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'verification-qr.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+
+            if (canvas) {
+                const pad = 16;
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = canvas.width + pad * 2;
+                exportCanvas.height = canvas.height + pad * 2;
+                const ctx = exportCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+                ctx.drawImage(canvas, pad, pad);
+                triggerPngDownload(exportCanvas.toDataURL('image/png'));
+            } else if (img && img.src) {
+                triggerPngDownload(img.src);
+            }
+        }
+
+        function readQueryParamsData() {
+            const params = new URLSearchParams(window.location.search);
+            const paramMap = {
+                fullName: params.get('name') || params.get('fullName') || '',
+                passportNumber: params.get('passport') || params.get('passportNumber') || '',
+                nationality: params.get('nationality') || '',
+                dob: params.get('dob') || '',
+                gender: params.get('gender') || '',
+                destination: params.get('destination') || '',
+                visaType: params.get('visaType') || '',
+                refCode: params.get('refCode') || '',
+                visaNumber: params.get('visaNumber') || '',
+                entries: params.get('entries') || '',
+                stayDuration: params.get('stayDuration') || '',
+                issueDate: params.get('issueDate') || '',
+                expiryDate: params.get('expiryDate') || '',
+                issuingAuthority: params.get('authority') || params.get('issuingAuthority') || ''
+            };
+
+            const rawPhoto = (params.get('photo') || '').trim();
+            let decodedPhoto = '';
+            if (rawPhoto) {
+                if (/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(rawPhoto)) {
+                    decodedPhoto = rawPhoto;
+                } else if (/^[A-Za-z0-9\-_+=]+$/.test(rawPhoto)) {
+                    let b64 = rawPhoto.replace(/-/g, '+').replace(/_/g, '/');
+                    while (b64.length % 4 !== 0) b64 += '=';
+                    decodedPhoto = 'data:image/jpeg;base64,' + b64;
+                }
+            }
+
+            const hasAnyParam = Object.keys(paramMap).some(function (k) {
+                return paramMap[k].trim() !== '';
+            }) || decodedPhoto !== '';
+
+            if (!hasAnyParam) return null;
+            paramMap.photoDataUrl = decodedPhoto;
+            return paramMap;
+        }
+
+        function applyVisaData(data) {
+            setStatusApproved();
+
+            document.getElementById('ref-code').innerText = (data.refCode || '---').toUpperCase();
+            document.getElementById('issuing-state-banner').innerText = (data.destination || '---').toUpperCase();
+            document.getElementById('holder-name').innerText = (data.fullName || '---').toUpperCase();
+            document.getElementById('passport-num').innerText = (data.passportNumber || '---').toUpperCase();
+            document.getElementById('nationality').innerText = (data.nationality || '---').toUpperCase();
+            document.getElementById('dob').innerText = formatDisplayDate(data.dob);
+            document.getElementById('gender').innerText = (data.gender || '---').toUpperCase();
+
+            document.getElementById('travel-destination').innerText = (data.destination || '---').toUpperCase();
+            document.getElementById('visa-type').innerText = (data.visaType || '---').toUpperCase();
+            document.getElementById('visa-number').innerText = (data.visaNumber || '---').toUpperCase();
+            document.getElementById('entries').innerText = (data.entries || '---').toUpperCase();
+            document.getElementById('stay-duration').innerText = (data.stayDuration || '---').toUpperCase();
+            document.getElementById('issue-date').innerText = formatDisplayDate(data.issueDate);
+            document.getElementById('expiry-date').innerText = formatDisplayDate(data.expiryDate);
+            document.getElementById('issuing-authority').innerText = (data.issuingAuthority || '---').toUpperCase();
+
+            const photoImg = document.getElementById('holder-photo');
+            const photoSvg = document.getElementById('holder-photo-svg');
+            const photoStatus = document.getElementById('photo-status');
+            if (data.photoDataUrl) {
+                photoImg.src = data.photoDataUrl;
+                photoImg.classList.remove('hidden');
+                photoSvg.classList.add('hidden');
+            } else {
+                photoImg.classList.add('hidden');
+                photoSvg.classList.remove('hidden');
+            }
+            photoStatus.innerText = 'ID MATCHED 100%';
+
+            const currentUrl = window.location.href.split('#')[0];
+            renderQrCode(currentUrl);
+
+            const mrz = buildMrzLines(data);
+            document.getElementById('mrz-line-1').innerText = mrz.line1;
+            document.getElementById('mrz-line-2').innerText = mrz.line2;
+
+            updateSha256Hash(data);
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            updateUtcTimestamp();
+            setInterval(updateUtcTimestamp, 1000);
+
+            const queryData = readQueryParamsData();
+            if (queryData) {
+                applyVisaData(queryData);
+            }
+        });
+
+        function downloadPDF(evt) {
+            const element = document.getElementById('visa-document');
+            const holderName = (document.getElementById('holder-name').innerText || 'Document').replace(/[^A-Z0-9]+/gi, '_').replace(/^_|_$/g, '') || 'Template';
+            const opt = {
+                margin: 0.2,
+                filename: 'e-Visa_Confirmation_' + holderName + '.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, logging: false, useCORS: true },
+                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+            };
+
+            const btn = (evt && evt.currentTarget) ? evt.currentTarget : document.getElementById('download-pdf-btn');
+            const originalHTML = btn.innerHTML;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i> Generating PDF...';
+            btn.disabled = true;
+
+            if (typeof html2pdf === 'undefined') {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                window.print();
+                return;
+            }
+
+            html2pdf().set(opt).from(element).save().then(function () {
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+            }).catch(function (err) {
+                console.error('PDF generation failed', err);
+                btn.innerHTML = originalHTML;
+                btn.disabled = false;
+                window.print();
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>e-Visa Confirmation Link Generator | Department of Foreign Affairs &amp; Immigration</title>
+    <meta name="description" content="Electronic Travel Authorization Data Entry &amp; Shareable Confirmation Link Generator" />
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- QR Code Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gov: {
+                            navy: '#0b2545',
+                            blue: '#134074',
+                            light: '#8da9c4',
+                            accent: '#c59b27',
+                            bg: '#f4f6f9',
+                            darkGold: '#997415'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                        serif: ['Georgia', 'Cambria', 'Times New Roman', 'serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        #output-qrcode canvas,
+        #output-qrcode img {
+            width: 144px !important;
+            height: 144px !important;
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gov-bg text-gray-800 font-sans antialiased min-h-screen flex flex-col justify-between">
+
+    <!-- Official Top Bar -->
+    <div class="bg-gov-navy text-white text-xs py-2 px-4 border-b border-gov-accent/30">
+        <div class="max-w-6xl mx-auto flex flex-wrap justify-between items-center gap-2">
+            <div class="flex items-center space-x-3">
+                <span class="inline-flex items-center text-gov-accent font-semibold tracking-wide uppercase text-[10px]">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i> Official Government Portal
+                </span>
+                <span class="text-gray-400 hidden sm:inline">|</span>
+                <span class="hidden sm:inline text-gray-300">Ministry of Interior &amp; Border Protection</span>
+            </div>
+            <div class="flex items-center space-x-4 text-gray-300">
+                <span class="flex items-center text-[11px]">
+                    <i class="fa-solid fa-lock text-green-400 text-[10px] mr-1.5"></i> 256-bit SSL Encrypted
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Header -->
+    <header class="bg-white border-b border-gray-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center space-x-4">
+                <!-- SVG Official Coat of Arms / Crest Emblem -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 flex-shrink-0 text-gov-navy flex items-center justify-center">
+                    <svg viewBox="0 0 100 100" class="w-full h-full fill-current" aria-hidden="true">
+                        <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="2" />
+                        <circle cx="50" cy="50" r="40" fill="none" stroke="#c59b27" stroke-width="1" stroke-dasharray="2,2" />
+                        <path d="M50 15 L60 35 L82 38 L66 54 L70 76 L50 65 L30 76 L34 54 L18 38 L40 35 Z" fill="#134074" opacity="0.15"/>
+                        <path d="M50 20 L53 28 L62 29 L55 35 L57 44 L50 39 L43 44 L45 35 L38 29 L47 28 Z" fill="#c59b27"/>
+                        <path d="M30 60 C40 50 60 50 70 60 C65 75 35 75 30 60 Z" fill="none" stroke="#0b2545" stroke-width="2"/>
+                        <text x="50" y="85" font-size="7" font-weight="bold" text-anchor="middle" fill="#0b2545" letter-spacing="1">E-VISA AUTHORITY</text>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-2xl font-serif font-bold text-gov-navy leading-tight">
+                        e-Visa &amp; Immigration Services Authority
+                    </h1>
+                    <p class="text-xs sm:text-sm text-gray-600 font-medium">
+                        Confirmation Link &amp; QR Verification Generator
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center space-x-3 text-xs">
+                <a href="https://digitalvisaconfirmation.vercel.app" target="_blank" rel="noopener" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-gov-navy px-3.5 py-2 rounded-lg font-semibold flex items-center transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square mr-2 text-gov-blue"></i> Confirmation Portal
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-4xl mx-auto px-4 py-6 sm:py-8 sm:px-6 flex-grow w-full space-y-8">
+
+        <!-- Form Card -->
+        <form id="visa-generator-form" class="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden" novalidate>
+            <!-- Top Banner -->
+            <div class="bg-gov-navy text-white px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-gov-accent">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-passport text-2xl text-gov-accent"></i>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold tracking-wide uppercase font-serif">
+                            Electronic Visa Record Generator
+                        </h2>
+                        <p class="text-xs text-gray-300">
+                            Enter traveler and authorization details to generate a shareable confirmation link and QR code
+                        </p>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="fill-sample-btn" class="bg-gov-accent hover:bg-gov-darkGold text-gov-navy px-3.5 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center transition cursor-pointer">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Fill Sample Data
+                    </button>
+                    <button type="button" id="reset-form-btn" class="bg-white/10 hover:bg-white/20 text-white border border-white/25 px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center transition cursor-pointer">
+                        <i class="fa-solid fa-rotate-left mr-1.5"></i> Reset Form
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-5 sm:p-8 space-y-8">
+                <div id="form-error" class="hidden bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm font-medium px-4 py-3 rounded-lg"></div>
+
+                <!-- Section 1: Holder Identity & Photo -->
+                <section class="pb-6 border-b border-gray-200">
+                    <h3 class="text-xs font-bold text-gov-navy uppercase tracking-widest mb-4 flex items-center">
+                        <i class="fa-solid fa-id-card text-gov-accent mr-2"></i> 1. Applicant Identity &amp; Biometric Photo
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 items-start">
+                        <!-- Optional Photo Upload -->
+                        <div class="flex flex-col items-center md:items-start">
+                            <label class="text-xs font-bold text-gray-600 uppercase tracking-wider mb-2 block">
+                                Photo Upload <span class="font-normal text-gray-400 normal-case">(Optional)</span>
+                            </label>
+                            <div class="w-32 h-40 bg-gray-100 border-2 border-dashed border-gray-300 rounded-md overflow-hidden relative flex items-center justify-center mb-2.5">
+                                <img id="photo-preview-img" src="" alt="Uploaded preview" class="hidden w-full h-full object-cover">
+                                <div id="photo-placeholder" class="flex flex-col items-center text-gray-400 px-2 text-center">
+                                    <svg class="w-14 h-14 text-gray-400" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                    </svg>
+                                    <span class="text-[10px] mt-1">No Photo</span>
+                                </div>
+                            </div>
+
+                            <input type="file" id="photoInput" accept="image/*" class="hidden">
+                            <div class="flex items-center gap-2">
+                                <label for="photoInput" class="bg-slate-100 hover:bg-slate-200 border border-slate-300 text-gov-navy px-3 py-1.5 rounded text-xs font-semibold cursor-pointer transition inline-flex items-center">
+                                    <i class="fa-solid fa-upload mr-1.5"></i> Choose Photo
+                                </label>
+                                <button type="button" id="remove-photo-btn" class="hidden text-xs font-semibold text-red-700 hover:bg-red-50 border border-red-200 px-2.5 py-1.5 rounded cursor-pointer transition">
+                                    Remove
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Identity Inputs -->
+                        <div class="md:col-span-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label for="fullName" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                    Full Name
+                                </label>
+                                <input type="text" id="fullName" name="fullName" placeholder="e.g. HENRY ALEXANDER VANDERBILT"
+                                    class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg font-mono uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                            </div>
+
+                            <div>
+                                <label for="passportNumber" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                    Passport Number
+                                </label>
+                                <input type="text" id="passportNumber" name="passportNumber" placeholder="e.g. A-98745201"
+                                    class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg font-mono uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                            </div>
+
+                            <div>
+                                <label for="nationality" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                    Nationality
+                                </label>
+                                <input type="text" id="nationality" name="nationality" placeholder="e.g. UNITED STATES OF AMERICA (USA)"
+                                    class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                            </div>
+
+                            <div>
+                                <label for="dob" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                    Date of Birth
+                                </label>
+                                <input type="date" id="dob" name="dob"
+                                    class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                            </div>
+
+                            <div>
+                                <label for="gender" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                    Gender
+                                </label>
+                                <select id="gender" name="gender"
+                                    class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                                    <option value="">Select Gender...</option>
+                                    <option value="MALE / M">MALE / M</option>
+                                    <option value="FEMALE / F">FEMALE / F</option>
+                                    <option value="UNSPECIFIED / X">UNSPECIFIED / X</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Section 2: Travel & Visa Details -->
+                <section>
+                    <h3 class="text-xs font-bold text-gov-navy uppercase tracking-widest mb-4 flex items-center">
+                        <i class="fa-solid fa-plane-arrival text-gov-accent mr-2"></i> 2. Travel Destination &amp; Visa Parameters
+                    </h3>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div>
+                            <label for="destination" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Place / Country of Travel
+                            </label>
+                            <input type="text" id="destination" name="destination" placeholder="e.g. REPUBLIC IMMIGRATION (UTOPIA)"
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                        </div>
+
+                        <div>
+                            <label for="visaType" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Visa Type
+                            </label>
+                            <input type="text" id="visaType" name="visaType" list="visa-types" placeholder="e.g. B1/B2 - BUSINESS / TOURISM"
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                            <datalist id="visa-types">
+                                <option value="B1/B2 - BUSINESS / TOURISM"></option>
+                                <option value="F1 - ACADEMIC / STUDENT"></option>
+                                <option value="C1 - TRANSIT / SHORT STAY"></option>
+                                <option value="E2 - SPECIALIST / INVESTOR"></option>
+                            </datalist>
+                        </div>
+
+                        <div>
+                            <label for="refCode" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Document Reference Code
+                            </label>
+                            <input type="text" id="refCode" name="refCode" placeholder="e.g. EV-2026-994820-X"
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg font-mono uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                        </div>
+
+                        <div>
+                            <label for="visaNumber" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Visa Number
+                            </label>
+                            <input type="text" id="visaNumber" name="visaNumber" placeholder="e.g. V-883920194-X"
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg font-mono uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                        </div>
+
+                        <div>
+                            <label for="entries" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Entries Allowed
+                            </label>
+                            <select id="entries" name="entries"
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                                <option value="">Select Entries...</option>
+                                <option value="MULTIPLE ENTRIES">MULTIPLE ENTRIES</option>
+                                <option value="SINGLE ENTRY">SINGLE ENTRY</option>
+                                <option value="DOUBLE ENTRY">DOUBLE ENTRY</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="stayDuration" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Max Duration of Stay
+                            </label>
+                            <input type="text" id="stayDuration" name="stayDuration" list="durations" placeholder="e.g. 90 DAYS PER ENTRY"
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                            <datalist id="durations">
+                                <option value="90 DAYS PER ENTRY"></option>
+                                <option value="30 DAYS PER ENTRY"></option>
+                                <option value="180 DAYS PER ENTRY"></option>
+                                <option value="14 DAYS PER ENTRY"></option>
+                            </datalist>
+                        </div>
+
+                        <div>
+                            <label for="issueDate" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Issue Date
+                            </label>
+                            <input type="date" id="issueDate" name="issueDate"
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                        </div>
+
+                        <div>
+                            <label for="expiryDate" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Expiry Date
+                            </label>
+                            <input type="date" id="expiryDate" name="expiryDate"
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg font-mono focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                        </div>
+
+                        <div class="sm:col-span-2 lg:col-span-1">
+                            <label for="issuingAuthority" class="block text-xs font-bold text-gray-700 uppercase tracking-wide mb-1.5">
+                                Issuing Authority
+                            </label>
+                            <input type="text" id="issuingAuthority" name="issuingAuthority" placeholder="e.g. CONSULAR AFFAIRS BUREAU, WASHINGTON D.C."
+                                class="w-full px-3.5 py-2.5 text-sm border border-gray-300 rounded-lg uppercase focus:outline-none focus:ring-2 focus:ring-gov-blue focus:border-gov-blue">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Submit Footer -->
+                <div class="pt-5 border-t border-gray-200 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+                    <p class="text-xs text-gray-500">
+                        Generates a confirmation URL and scannable QR code pointing to <span class="font-mono text-gray-700">digitalvisaconfirmation.vercel.app</span> without leaving this page.
+                    </p>
+                    <div class="flex flex-wrap items-center gap-2.5 justify-end shrink-0">
+                        <button type="submit" class="bg-gov-navy hover:bg-gov-blue text-white px-6 py-3 rounded-lg text-sm font-semibold shadow flex items-center justify-center transition cursor-pointer w-full sm:w-auto">
+                            <i class="fa-solid fa-qrcode mr-2 text-gov-accent"></i>
+                            <span>Generate Confirmation Link &amp; QR</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+
+        <!-- Generated Confirmation Output Card -->
+        <section id="output-card" class="hidden bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden" aria-live="polite">
+            <div class="bg-emerald-900 text-white px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-4 border-gov-accent">
+                <div class="flex items-center space-x-3">
+                    <i class="fa-solid fa-circle-check text-2xl text-emerald-300"></i>
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold tracking-wide uppercase font-serif">
+                            Generated Confirmation Output
+                        </h2>
+                        <p class="text-xs text-emerald-100">
+                            Shareable link and verification barcode ready for distribution
+                        </p>
+                    </div>
+                </div>
+
+                <button type="button" id="create-new-btn" class="bg-white text-gov-navy hover:bg-gray-100 px-4 py-2 rounded-lg text-xs font-bold shadow-sm flex items-center justify-center transition cursor-pointer shrink-0">
+                    <i class="fa-solid fa-plus mr-1.5 text-gov-blue"></i> Create New Entry
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-8 flex flex-col md:flex-row items-start justify-between gap-6">
+                <!-- Left Column: Link & Actions -->
+                <div class="flex-1 w-full min-w-0 space-y-4">
+                    <div>
+                        <label for="generated-url-input" class="block text-xs font-bold text-gray-600 uppercase tracking-wider mb-1.5">
+                            Shareable Confirmation URL
+                        </label>
+                        <textarea id="generated-url-input" readonly rows="3"
+                            class="w-full px-3.5 py-2.5 text-xs font-mono bg-slate-50 border border-slate-300 rounded-lg text-gov-navy focus:outline-none focus:ring-2 focus:ring-gov-blue select-all break-all"></textarea>
+                    </div>
+
+                    <div id="photo-omitted-note" class="hidden bg-amber-50 border border-amber-200 text-amber-900 text-xs px-3.5 py-2.5 rounded-lg flex items-start gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-amber-600 mt-0.5 shrink-0"></i>
+                        <span>The uploaded photo was too large to keep the URL under 1,200 characters, so it was omitted from the link and QR code to preserve reliable scanning.</span>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                        <button type="button" id="copy-link-btn" class="bg-gov-navy hover:bg-gov-blue text-white px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm flex items-center justify-center transition cursor-pointer">
+                            <i class="fa-solid fa-link mr-2 text-gov-accent"></i>
+                            <span id="copy-link-label">Copy Shareable Link</span>
+                        </button>
+
+                        <a id="open-confirmation-link" href="https://digitalvisaconfirmation.vercel.app" target="_blank" rel="noopener"
+                            class="bg-white hover:bg-gray-50 text-gov-navy border border-gray-300 px-4 py-2.5 rounded-lg text-sm font-semibold shadow-sm flex items-center justify-center transition">
+                            <i class="fa-solid fa-arrow-up-right-from-square mr-2 text-gov-blue"></i>
+                            <span>Open Confirmation in New Tab</span>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Right Column: Live QR Preview & Download -->
+                <div class="w-full md:w-auto flex flex-col items-center justify-center p-4 bg-slate-50 border border-gray-200 rounded-xl shrink-0 mx-auto md:mx-0">
+                    <div id="output-qrcode" class="p-2 bg-white border border-gray-300 rounded-lg shadow-sm w-[160px] h-[160px] flex items-center justify-center text-gray-400 font-mono text-xs text-center">
+                        ---
+                    </div>
+                    <span id="qr-status-label" class="text-[10px] font-bold text-gray-500 mt-2 uppercase tracking-wider">
+                        Scan to Verify Authenticity
+                    </span>
+                    <button type="button" id="download-qr-btn" class="mt-2.5 bg-white hover:bg-slate-100 border border-slate-300 text-gov-navy px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed" disabled>
+                        <i class="fa-solid fa-download text-gov-blue"></i> Download QR Barcode
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Global Footer -->
+    <footer class="bg-gov-navy text-gray-400 text-xs py-6 mt-12 border-t-2 border-gov-accent">
+        <div class="max-w-6xl mx-auto px-4 text-center sm:text-left sm:flex sm:justify-between sm:items-center space-y-3 sm:space-y-0">
+            <div>
+                <p class="text-white font-semibold">Department of Foreign Affairs &amp; Immigration Services</p>
+                <p class="text-[11px] mt-1 text-gray-400">© 2026 Government e-Services Directorate. All rights reserved.</p>
+            </div>
+            <div class="flex justify-center sm:justify-end space-x-6">
+                <a href="https://digitalvisaconfirmation.vercel.app" target="_blank" rel="noopener" class="hover:text-white transition">Confirmation Portal</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const CONFIRMATION_BASE_URL = 'https://digitalvisaconfirmation.vercel.app/';
+
+        const SAMPLE_DATA = {
+            fullName: 'HENRY ALEXANDER VANDERBILT',
+            passportNumber: 'A-98745201',
+            nationality: 'UNITED STATES OF AMERICA (USA)',
+            dob: '1985-03-14',
+            gender: 'MALE / M',
+            destination: 'REPUBLIC IMMIGRATION (UTOPIA)',
+            visaType: 'B1/B2 - BUSINESS / TOURISM',
+            refCode: 'EV-2026-994820-X',
+            visaNumber: 'V-883920194-X',
+            entries: 'MULTIPLE ENTRIES',
+            stayDuration: '90 DAYS PER ENTRY',
+            issueDate: '2026-11-10',
+            expiryDate: '2027-11-09',
+            issuingAuthority: 'CONSULAR AFFAIRS BUREAU, WASHINGTON D.C.',
+            photoDataUrl: ''
+        };
+
+        const fieldIds = [
+            'fullName', 'passportNumber', 'nationality', 'dob', 'gender',
+            'destination', 'visaType', 'refCode', 'visaNumber', 'entries',
+            'stayDuration', 'issueDate', 'expiryDate', 'issuingAuthority'
+        ];
+
+        const paramMappings = [
+            ['name', 'fullName'],
+            ['passport', 'passportNumber'],
+            ['nationality', 'nationality'],
+            ['dob', 'dob'],
+            ['gender', 'gender'],
+            ['destination', 'destination'],
+            ['visaType', 'visaType'],
+            ['refCode', 'refCode'],
+            ['visaNumber', 'visaNumber'],
+            ['entries', 'entries'],
+            ['stayDuration', 'stayDuration'],
+            ['issueDate', 'issueDate'],
+            ['expiryDate', 'expiryDate'],
+            ['authority', 'issuingAuthority']
+        ];
+
+        let currentPhotoDataUrl = '';
+        let currentGeneratedUrl = '';
+        let copyTimer = null;
+
+        function updatePhotoPreview(dataUrl) {
+            currentPhotoDataUrl = dataUrl || '';
+            const img = document.getElementById('photo-preview-img');
+            const placeholder = document.getElementById('photo-placeholder');
+            const removeBtn = document.getElementById('remove-photo-btn');
+
+            if (currentPhotoDataUrl) {
+                img.src = currentPhotoDataUrl;
+                img.classList.remove('hidden');
+                placeholder.classList.add('hidden');
+                removeBtn.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                placeholder.classList.remove('hidden');
+                removeBtn.classList.add('hidden');
+            }
+        }
+
+        function populateForm(data) {
+            fieldIds.forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el && data[id] !== undefined) {
+                    el.value = data[id];
+                }
+            });
+            updatePhotoPreview(data.photoDataUrl || '');
+        }
+
+        function hideAndResetOutput() {
+            const outputCard = document.getElementById('output-card');
+            const urlInput = document.getElementById('generated-url-input');
+            const openLink = document.getElementById('open-confirmation-link');
+            const qrContainer = document.getElementById('output-qrcode');
+            const qrBtn = document.getElementById('download-qr-btn');
+            const photoNote = document.getElementById('photo-omitted-note');
+            const copyLabel = document.getElementById('copy-link-label');
+            const copyBtn = document.getElementById('copy-link-btn');
+
+            currentGeneratedUrl = '';
+            if (copyTimer) {
+                clearTimeout(copyTimer);
+                copyTimer = null;
+            }
+            if (copyLabel) copyLabel.innerText = 'Copy Shareable Link';
+            if (copyBtn) copyBtn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
+            if (urlInput) urlInput.value = '';
+            if (openLink) openLink.href = CONFIRMATION_BASE_URL;
+            if (qrContainer) qrContainer.innerHTML = '---';
+            if (qrBtn) qrBtn.disabled = true;
+            if (photoNote) photoNote.classList.add('hidden');
+            if (outputCard) outputCard.classList.add('hidden');
+        }
+
+        function clearAllEntries() {
+            fieldIds.forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.value = '';
+            });
+            document.getElementById('photoInput').value = '';
+            updatePhotoPreview('');
+            document.getElementById('form-error').classList.add('hidden');
+            hideAndResetOutput();
+        }
+
+        function buildShareableConfirmationData() {
+            const params = new URLSearchParams();
+            let hasAnyField = false;
+
+            paramMappings.forEach(function (pair) {
+                const el = document.getElementById(pair[1]);
+                const val = el ? el.value.trim() : '';
+                if (val !== '') {
+                    params.set(pair[0], val);
+                    hasAnyField = true;
+                }
+            });
+
+            let photoOmittedForLength = false;
+
+            if (currentPhotoDataUrl) {
+                const compactPhoto = currentPhotoDataUrl.startsWith('data:image/jpeg;base64,')
+                    ? currentPhotoDataUrl.slice(23).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+                    : currentPhotoDataUrl;
+
+                const withPhotoParams = new URLSearchParams(params.toString());
+                withPhotoParams.set('photo', compactPhoto);
+                const candidateUrl = CONFIRMATION_BASE_URL + '?' + withPhotoParams.toString();
+
+                if (candidateUrl.length < 1200) {
+                    params.set('photo', compactPhoto);
+                    hasAnyField = true;
+                } else {
+                    photoOmittedForLength = true;
+                }
+            }
+
+            const query = params.toString();
+            const url = query ? (CONFIRMATION_BASE_URL + '?' + query) : '';
+
+            return {
+                url: url,
+                hasAnyField: hasAnyField,
+                photoOmittedForLength: photoOmittedForLength
+            };
+        }
+
+        function renderOutputQrCode(targetUrl) {
+            const qrContainer = document.getElementById('output-qrcode');
+            const qrStatus = document.getElementById('qr-status-label');
+            const qrBtn = document.getElementById('download-qr-btn');
+            qrContainer.innerHTML = '';
+
+            if (typeof QRCode !== 'undefined' && targetUrl) {
+                const levels = [QRCode.CorrectLevel.M, QRCode.CorrectLevel.L];
+                let generated = false;
+                for (let i = 0; i < levels.length; i++) {
+                    try {
+                        qrContainer.innerHTML = '';
+                        new QRCode(qrContainer, {
+                            text: targetUrl,
+                            width: 240,
+                            height: 240,
+                            colorDark: '#0b2545',
+                            colorLight: '#ffffff',
+                            correctLevel: levels[i]
+                        });
+                        generated = true;
+                        break;
+                    } catch (err) {
+                        // Retry with lower error correction if URL is long
+                    }
+                }
+                if (generated) {
+                    qrStatus.innerText = 'Scan to Verify Authenticity';
+                    qrBtn.disabled = false;
+                } else {
+                    qrContainer.innerText = 'URL TOO LONG';
+                    qrStatus.innerText = 'QR Limit Exceeded';
+                    qrBtn.disabled = true;
+                }
+            } else {
+                qrContainer.innerText = '---';
+                qrStatus.innerText = 'Scan to Verify Authenticity';
+                qrBtn.disabled = true;
+            }
+        }
+
+        function downloadQrBarcode() {
+            const qrContainer = document.getElementById('output-qrcode');
+            if (!qrContainer) return;
+
+            const canvas = qrContainer.querySelector('canvas');
+            const img = qrContainer.querySelector('img');
+
+            function triggerPngDownload(dataUrl) {
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'verification-qr.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+            }
+
+            if (canvas) {
+                const pad = 16;
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = canvas.width + pad * 2;
+                exportCanvas.height = canvas.height + pad * 2;
+                const ctx = exportCanvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+                ctx.drawImage(canvas, pad, pad);
+                triggerPngDownload(exportCanvas.toDataURL('image/png'));
+            } else if (img && img.src) {
+                triggerPngDownload(img.src);
+            }
+        }
+
+        function showCopiedFeedback() {
+            const label = document.getElementById('copy-link-label');
+            const btn = document.getElementById('copy-link-btn');
+            if (!label || !btn) return;
+
+            if (copyTimer) clearTimeout(copyTimer);
+            label.innerText = 'Copied!';
+            btn.classList.add('bg-emerald-700', 'hover:bg-emerald-800');
+
+            copyTimer = setTimeout(function () {
+                label.innerText = 'Copy Shareable Link';
+                btn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
+            }, 2500);
+        }
+
+        function fallbackCopyText(text) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '-9999px';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } finally {
+                document.body.removeChild(textarea);
+            }
+        }
+
+        document.getElementById('photoInput').addEventListener('change', function (e) {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (event) {
+                const rawUrl = event.target.result;
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = 96;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        const scale = maxDim / Math.max(w, h);
+                        w = Math.max(1, Math.round(w * scale));
+                        h = Math.max(1, Math.round(h * scale));
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.drawImage(img, 0, 0, w, h);
+                    updatePhotoPreview(canvas.toDataURL('image/jpeg', 0.45));
+                };
+                img.onerror = function () {
+                    updatePhotoPreview(rawUrl);
+                };
+                img.src = rawUrl;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        document.getElementById('remove-photo-btn').addEventListener('click', function () {
+            document.getElementById('photoInput').value = '';
+            updatePhotoPreview('');
+        });
+
+        document.getElementById('fill-sample-btn').addEventListener('click', function () {
+            document.getElementById('form-error').classList.add('hidden');
+            populateForm(SAMPLE_DATA);
+        });
+
+        document.getElementById('reset-form-btn').addEventListener('click', function () {
+            clearAllEntries();
+        });
+
+        document.getElementById('create-new-btn').addEventListener('click', function () {
+            clearAllEntries();
+            document.getElementById('visa-generator-form').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+
+        document.getElementById('download-qr-btn').addEventListener('click', downloadQrBarcode);
+
+        document.getElementById('copy-link-btn').addEventListener('click', function () {
+            if (!currentGeneratedUrl) return;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(currentGeneratedUrl).then(function () {
+                    showCopiedFeedback();
+                }).catch(function () {
+                    fallbackCopyText(currentGeneratedUrl);
+                    showCopiedFeedback();
+                });
+            } else {
+                fallbackCopyText(currentGeneratedUrl);
+                showCopiedFeedback();
+            }
+        });
+
+        document.getElementById('visa-generator-form').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const errorBox = document.getElementById('form-error');
+            const result = buildShareableConfirmationData();
+
+            if (!result.url) {
+                errorBox.textContent = 'Please enter at least one field or click "Fill Sample Data" before generating a confirmation link.';
+                errorBox.classList.remove('hidden');
+                errorBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            errorBox.classList.add('hidden');
+            currentGeneratedUrl = result.url;
+
+            const outputCard = document.getElementById('output-card');
+            const urlInput = document.getElementById('generated-url-input');
+            const openLink = document.getElementById('open-confirmation-link');
+            const photoNote = document.getElementById('photo-omitted-note');
+
+            urlInput.value = currentGeneratedUrl;
+            openLink.href = currentGeneratedUrl;
+
+            if (result.photoOmittedForLength) {
+                photoNote.classList.remove('hidden');
+            } else {
+                photoNote.classList.add('hidden');
+            }
+
+            renderOutputQrCode(currentGeneratedUrl);
+            outputCard.classList.remove('hidden');
+            outputCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        });
+    </script>
+</body>
+</html>
